@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Delete {{ student.student_id }} | Student Performance System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card border-danger shadow-sm">
+            <div class="card-body p-4 p-md-5">
+                <h1 class="h3">Delete student?</h1>
+                <p>You are about to permanently delete <strong>{{ student.full_name }}</strong> ({{ student.student_id }}).</p>
+                <p class="text-secondary">The linked login account will not be deleted.</p>
+                <form method="post" class="d-flex gap-2 justify-content-end">
+                    {% csrf_token %}
+                    <a class="btn btn-outline-secondary" href="{% url 'students:detail' student.pk %}">Cancel</a>
+                    <button class="btn btn-danger" type="submit">Confirm delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

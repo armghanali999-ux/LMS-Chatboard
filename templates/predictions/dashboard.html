@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Machine-learning predictions | Student Performance System{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div><span class="section-kicker mb-2">Phase 6</span><h1 class="h2 mb-1">Performance predictions</h1><p class="text-secondary mb-0">Pass/fail and expected-marks estimates generated from cleaned academic data.</p></div>
+    {% if can_train %}<form method="post" action="{% url 'predictions:train' %}">{% csrf_token %}<button class="btn btn-primary" type="submit">{% if latest %}Retrain models{% else %}Train models{% endif %}</button></form>{% endif %}
+</div>
+
+<div class="alert alert-warning prediction-disclaimer" role="note"><strong>Predictions are estimates, not guaranteed outcomes.</strong> They support academic review and should not be used as the only basis for decisions.</div>
+
+{% if student_options %}<form method="get" class="card border-0 shadow-sm mb-4"><div class="card-body row g-3 align-items-end"><div class="col-md-9"><label class="form-label" for="prediction-student">Student</label><select class="form-select" id="prediction-student" name="student"><option value="">All authorized students</option>{% for student in student_options %}<option value="{{ student.student_id }}" {% if selected_student == student.student_id %}selected{% endif %}>{{ student.student_id }} — {{ student.full_name }} ({{ student.class_name }}-{{ student.section }})</option>{% endfor %}</select></div><div class="col-md-3 d-flex gap-2"><button class="btn btn-primary" type="submit">View</button><a class="btn btn-outline-secondary" href="{% url 'predictions:dashboard' %}">Reset</a></div></div></form>{% endif %}
+
+{% if prediction_error %}<div class="card border-0 shadow-sm mb-4"><div class="card-body text-center py-5"><h2 class="h5">Predictions unavailable</h2><p class="text-secondary mb-0">{{ prediction_error }}</p></div></div>{% endif %}
+
+{% if latest and show_metrics %}
+<section class="mb-4" aria-labelledby="model-evaluation-title">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3"><div><h2 class="h4 mb-1" id="model-evaluation-title">Model evaluation</h2><p class="small text-secondary mb-0">Evaluated on a reproducible {{ latest.test_count }}-record test split; trained with {{ latest.train_count }} records.</p></div><small class="text-secondary">Version {{ latest.version }}</small></div>
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-lg"><div class="metric-card"><span>Accuracy</span><strong>{{ classification_display.accuracy }}%</strong><small>Correct pass/fail classifications</small></div></div>
+        <div class="col-6 col-lg"><div class="metric-card"><span>Precision</span><strong>{{ classification_display.precision }}%</strong><small>Reliability of predicted passes</small></div></div>
+        <div class="col-6 col-lg"><div class="metric-card"><span>Recall</span><strong>{{ classification_display.recall }}%</strong><small>Actual passes detected</small></div></div>
+        <div class="col-6 col-lg"><div class="metric-card"><span>F1 score</span><strong>{{ classification_display.f1 }}%</strong><small>Precision/recall balance</small></div></div>
+        <div class="col-12 col-lg"><div class="metric-card"><span>ROC AUC</span><strong>{{ classification_display.roc_auc }}%</strong><small>Probability ranking quality</small></div></div>
+    </div>
+    <div class="row g-3">
+        <div class="col-md-4"><div class="model-detail"><span>Mean absolute error</span><strong>{{ latest.regression_metrics.mae|floatformat:2 }} points</strong></div></div>
+        <div class="col-md-4"><div class="model-detail"><span>Root mean squared error</span><strong>{{ latest.regression_metrics.rmse|floatformat:2 }} points</strong></div></div>
+        <div class="col-md-4"><div class="model-detail"><span>R² score</span><strong>{{ latest.regression_metrics.r2|floatformat:3 }}</strong></div></div>
+        <div class="col-12"><div class="model-detail"><span>Confusion matrix (actual × predicted)</span><strong class="fs-6">True fail: {{ classification_display.true_fail }} · False pass: {{ classification_display.false_pass }} · False fail: {{ classification_display.false_fail }} · True pass: {{ classification_display.true_pass }}</strong></div></div>
+    </div>
+</section>
+<section class="card border-0 shadow-sm mb-4"><div class="card-body"><h2 class="h5">Model information</h2><div class="row g-3 small"><div class="col-md-4"><strong>Algorithms</strong><br><span class="text-secondary">{{ latest.classification_algorithm }}<br>{{ latest.regression_algorithm }}</span></div><div class="col-md-4"><strong>Features used</strong><br><span class="text-secondary">{{ latest.features|join:", " }}</span></div><div class="col-md-4"><strong>Training data</strong><br><span class="text-secondary">{{ latest.record_count }} records · trained {{ latest.created_at|date:"M j, Y H:i" }}</span></div></div><p class="small text-secondary mb-0 mt-3">Student identity, existing marks, and grades are not model inputs. This prevents identity-based learning and target leakage.</p></div></section>
+{% endif %}
+
+{% if predictions %}
+<section class="card border-0 shadow-sm"><div class="card-header bg-white p-4"><h2 class="h5 mb-1">Authorized predictions</h2><p class="small text-secondary mb-0">Probabilities and expected marks are calculated for the records visible to your role.</p></div><div class="table-responsive"><table class="table align-middle mb-0 prediction-table"><thead><tr><th>Student</th><th>Subject / period</th><th>Attendance</th><th>Expected marks</th><th>Expected grade</th><th>Prediction</th><th>Pass probability</th></tr></thead><tbody>{% for item in predictions %}<tr><td><strong>{{ item.student_name }}</strong><br><small>{{ item.student_id }}</small></td><td>{{ item.subject }}<br><small>{{ item.academic_year }} · {{ item.term }}</small></td><td>{{ item.attendance|floatformat:1 }}%</td><td><strong>{{ item.expected_marks|floatformat:2 }}%</strong></td><td>{{ item.expected_grade }}</td><td><span class="badge {% if item.prediction == 'Pass' %}text-bg-success{% else %}text-bg-danger{% endif %}">{{ item.prediction }}</span></td><td><div class="prediction-probability"><div style="width: {{ item.pass_probability }}%"></div></div><small>{{ item.pass_probability|floatformat:2 }}%</small></td></tr>{% endfor %}</tbody></table></div></section>
+{% elif not prediction_error %}<div class="card border-0 shadow-sm"><div class="card-body text-center py-5"><h2 class="h5">No records available</h2><p class="text-secondary mb-0">No authorized academic records are available for prediction.</p></div></div>{% endif %}
+{% endblock %}

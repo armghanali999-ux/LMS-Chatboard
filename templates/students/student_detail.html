@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}{{ student.full_name }} | Student Performance System{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-start gap-3 mb-4">
+    <div>
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="badge text-bg-primary">{{ student.student_id }}</span>
+            <span class="badge text-bg-light border">{{ student.get_enrollment_status_display }}</span>
+        </div>
+        <h1 class="h2 mb-1">{{ student.full_name }}</h1>
+        <p class="text-secondary mb-0">Student profile</p>
+    </div>
+    {% if user.effective_role == "ADMIN" or user.effective_role == "TEACHER" %}
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" href="{% url 'students:update' student.pk %}">Edit</a>
+        {% if user.effective_role == "ADMIN" %}<a class="btn btn-outline-danger" href="{% url 'students:delete' student.pk %}">Delete</a>{% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-4">Enrollment</h2>
+                <dl class="row profile-list mb-0">
+                    <dt class="col-sm-5">Class</dt><dd class="col-sm-7">{{ student.class_name }}</dd>
+                    <dt class="col-sm-5">Section</dt><dd class="col-sm-7">{{ student.section }}</dd>
+                    <dt class="col-sm-5">Enrollment date</dt><dd class="col-sm-7">{{ student.enrollment_date|date:"F j, Y" }}</dd>
+                    <dt class="col-sm-5">Account</dt><dd class="col-sm-7">{{ student.user.username }}</dd>
+                    <dt class="col-sm-5">Date of birth</dt><dd class="col-sm-7">{{ student.date_of_birth|date:"F j, Y"|default:"Not provided" }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-4">Contact</h2>
+                <dl class="row profile-list mb-0">
+                    <dt class="col-sm-5">Email</dt><dd class="col-sm-7">{{ student.email|default:"Not provided" }}</dd>
+                    <dt class="col-sm-5">Phone</dt><dd class="col-sm-7">{{ student.phone|default:"Not provided" }}</dd>
+                    <dt class="col-sm-5">Guardian</dt><dd class="col-sm-7">{{ student.guardian_name|default:"Not provided" }}</dd>
+                    <dt class="col-sm-5">Guardian phone</dt><dd class="col-sm-7">{{ student.guardian_phone|default:"Not provided" }}</dd>
+                    <dt class="col-sm-5">Address</dt><dd class="col-sm-7">{{ student.address|linebreaksbr|default:"Not provided" }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if user.effective_role == "ADMIN" or user.effective_role == "TEACHER" %}
+<a class="btn btn-link px-0 mt-3" href="{% url 'students:list' %}">&larr; Back to students</a>
+{% endif %}
+{% endblock %}

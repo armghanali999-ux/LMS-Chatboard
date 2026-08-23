@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}{{ dashboard_role }} Dashboard | Student Performance System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4 p-md-5">
+                <span class="badge text-bg-primary mb-3">{{ dashboard_role }}</span>
+                <h1 class="h2">Welcome, {{ user.get_full_name|default:user.username }}</h1>
+                <p class="text-secondary mb-0">You are signed in to the {{ dashboard_role|lower }} dashboard.</p>
+                <div class="mt-4">
+                    {% if user.effective_role == "ADMIN" or user.effective_role == "TEACHER" %}
+                        <a class="btn btn-primary" href="{% url 'students:list' %}">Manage students</a>
+                    {% elif user.effective_role == "STUDENT" %}
+                        <a class="btn btn-primary" href="{% url 'students:my_profile' %}">View my profile</a>
+                    {% endif %}
+                    <a class="btn btn-outline-primary ms-2" href="{% url 'academics:dashboard' %}">Visualizations</a>
+                    <a class="btn btn-outline-primary ms-2" href="{% url 'predictions:dashboard' %}">Predictions</a>
+                    <a class="btn btn-outline-primary ms-2" href="{% url 'reports:index' %}">Reports</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Access denied | Student Performance System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center text-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-5">
+                <p class="display-4 fw-bold text-primary mb-2">403</p>
+                <h1 class="h3">Access denied</h1>
+                <p class="text-secondary">Your account does not have permission to view this page.</p>
+                <a class="btn btn-primary" href="{% url 'dashboard_redirect' %}">Return to your dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

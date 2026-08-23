@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+db.sqlite3
+.venv/
+venv/
+media/
+staticfiles/
+.env
+.matplotlib-cache/
+model_artifacts/

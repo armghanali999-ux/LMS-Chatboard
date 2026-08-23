@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Import academic data | Student Performance System{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4 p-md-5">
+                <h1 class="h2">Import academic data</h1>
+                <p class="text-secondary">Upload a CSV to validate and preview it before any records are saved.</p>
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    <label class="form-label" for="{{ form.dataset.id_for_label }}">CSV dataset</label>
+                    {{ form.dataset }}
+                    <div class="form-text">{{ form.dataset.help_text }}</div>
+                    {% for error in form.dataset.errors %}<div class="text-danger small mt-2">{{ error }}</div>{% endfor %}
+                    <button class="btn btn-primary mt-4" type="submit">Validate and preview</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <h2 class="h5">Required CSV columns</h2>
+                <code class="small text-wrap">student_id, subject_code, subject_name, academic_year, term, marks_obtained, max_marks, grade, attendance_percentage</code>
+                <hr>
+                <p class="small text-secondary mb-0">Academic year uses YYYY-YYYY. Term is First, Second, or Annual. Marks and attendance must be valid numeric ranges.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% if recent_batches %}
+<div class="card border-0 shadow-sm mt-4">
+    <div class="card-header bg-white"><h2 class="h5 mb-0">Recent imports</h2></div>
+    <div class="list-group list-group-flush">
+        {% for batch in recent_batches %}<a class="list-group-item list-group-item-action d-flex justify-content-between" href="{% url 'academics:batch_detail' batch.pk %}"><span>{{ batch.filename }}</span><span class="text-secondary">{{ batch.get_status_display }}</span></a>{% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

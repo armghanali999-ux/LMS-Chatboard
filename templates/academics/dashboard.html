@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Visualization dashboard | Student Performance System{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <span class="section-kicker mb-2">Phase 5 analytics</span>
+        <h1 class="h2 mb-1">Visualization dashboard</h1>
+        <p class="text-secondary mb-0">Charts are calculated from the academic records authorized for your account.</p>
+    </div>
+    <a class="btn btn-outline-primary" href="{% url 'academics:analysis' %}">View detailed analysis</a>
+</div>
+
+<form method="get" class="card border-0 shadow-sm dashboard-filters mb-4" aria-label="Dashboard filters">
+    <div class="card-header bg-white border-0 pt-4 px-4"><h2 class="h5 mb-0">Filter dashboard</h2></div>
+    <div class="card-body px-4">
+        <div class="row g-3">
+            {% if show_scope_filters %}
+            <div class="col-md-6 col-xl-3"><label class="form-label" for="filter-student">Student</label><select class="form-select" id="filter-student" name="student"><option value="">All authorized students</option>{% for student in student_options %}<option value="{{ student.student_id }}" {% if selected.student == student.student_id %}selected{% endif %}>{{ student.student_id }} — {{ student.full_name }}</option>{% endfor %}</select></div>
+            <div class="col-6 col-md-3 col-xl-2"><label class="form-label" for="filter-class">Class</label><select class="form-select" id="filter-class" name="class_name"><option value="">All classes</option>{% for class_name in class_options %}<option value="{{ class_name }}" {% if selected.class_name == class_name %}selected{% endif %}>{{ class_name }}</option>{% endfor %}</select></div>
+            <div class="col-6 col-md-3 col-xl-2"><label class="form-label" for="filter-section">Section</label><select class="form-select" id="filter-section" name="section"><option value="">All sections</option>{% for section in section_options %}<option value="{{ section }}" {% if selected.section == section %}selected{% endif %}>{{ section }}</option>{% endfor %}</select></div>
+            {% endif %}
+            <div class="col-md-4 col-xl-2"><label class="form-label" for="filter-subject">Subject</label><select class="form-select" id="filter-subject" name="subject"><option value="">All subjects</option>{% for subject in subject_options %}<option value="{{ subject.code }}" {% if selected.subject == subject.code %}selected{% endif %}>{{ subject.code }} — {{ subject.name }}</option>{% endfor %}</select></div>
+            <div class="col-md-4 col-xl-2"><label class="form-label" for="filter-year">Academic year</label><select class="form-select" id="filter-year" name="academic_year"><option value="">All years</option>{% for year in year_options %}<option value="{{ year }}" {% if selected.academic_year == year %}selected{% endif %}>{{ year }}</option>{% endfor %}</select></div>
+            <div class="col-md-4 col-xl-1"><label class="form-label" for="filter-term">Term</label><select class="form-select" id="filter-term" name="term"><option value="">All</option>{% for value, label in term_options %}<option value="{{ value }}" {% if selected.term == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-3"><button class="btn btn-primary" type="submit">Apply filters</button><a class="btn btn-outline-secondary" href="{% url 'academics:dashboard' %}">Reset</a></div>
+    </div>
+</form>
+
+{% if summary %}
+<div class="row g-3 mb-4 dashboard-summary">
+    <div class="col-6 col-xl"><div class="metric-card"><span>Average marks</span><strong>{{ summary.mean }}%</strong><small>Across filtered records</small></div></div>
+    <div class="col-6 col-xl"><div class="metric-card"><span>Attendance</span><strong>{{ summary.attendance_mean }}%</strong><small>Average attendance</small></div></div>
+    <div class="col-6 col-xl"><div class="metric-card"><span>Pass rate</span><strong>{{ summary.pass_rate }}%</strong><small>{{ pass_fail.pass }} pass / {{ pass_fail.fail }} fail</small></div></div>
+    <div class="col-6 col-xl"><div class="metric-card"><span>Students</span><strong>{{ student_count }}</strong><small>In current view</small></div></div>
+    <div class="col-12 col-xl"><div class="metric-card"><span>Records</span><strong>{{ summary.count }}</strong><small>Minimum {{ summary.minimum }}% · Maximum {{ summary.maximum }}%</small></div></div>
+</div>
+
+<div class="row g-4 dashboard-charts">
+    <div class="col-xl-7"><article class="chart-card"><div><h2>Subject-wise performance</h2><p>Average percentage for each subject.</p></div><img src="{{ chart_images.subjects }}" alt="Bar chart showing average marks by subject"></article></div>
+    <div class="col-xl-5"><article class="chart-card"><div><h2>Grade distribution</h2><p>Number of academic records in every grade.</p></div><img src="{{ chart_images.grades }}" alt="Bar chart showing the distribution of grades A plus through F"></article></div>
+    <div class="col-xl-6"><article class="chart-card"><div><h2>Attendance analysis</h2><p>Academic records grouped into attendance bands.</p></div><img src="{{ chart_images.attendance }}" alt="Bar chart showing records grouped by attendance percentage"></article></div>
+    <div class="col-xl-6"><article class="chart-card"><div><h2>Attendance versus marks</h2><p>Each point represents one academic record; color identifies pass or fail.</p></div><img src="{{ chart_images.scatter }}" alt="Scatter plot comparing attendance percentages with marks percentages"></article></div>
+    <div class="col-xl-5"><article class="chart-card"><div><h2>Pass/fail ratio</h2><p>A passing record has marks of 50 percent or higher.</p></div><img src="{{ chart_images.pass_fail }}" alt="Donut chart showing pass and fail proportions"></article></div>
+    <div class="col-xl-7"><article class="card border-0 shadow-sm h-100"><div class="card-header bg-white p-4"><h2 class="h5 mb-1">Performance patterns</h2><p class="small text-secondary mb-0">Calculated from the current filtered dataset.</p></div><ul class="list-group list-group-flush">{% for pattern in patterns %}<li class="list-group-item px-4 py-3">{{ pattern }}</li>{% endfor %}</ul></article></div>
+</div>
+{% else %}
+<div class="card border-0 shadow-sm"><div class="card-body text-center py-5 px-4"><div class="empty-chart-icon" aria-hidden="true">0</div><h2 class="h4">No data for these filters</h2><p class="text-secondary mx-auto mb-3" style="max-width: 38rem;">No authorized academic records match the selected student, class, subject, or academic period. Change the filters or import valid academic data.</p><a class="btn btn-outline-primary" href="{% url 'academics:dashboard' %}">Clear filters</a></div></div>
+{% endif %}
+{% endblock %}

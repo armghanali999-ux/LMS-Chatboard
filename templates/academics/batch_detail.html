@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Import summary | Student Performance System{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-sm-row justify-content-between gap-3 mb-4">
+    <div><h1 class="h2 mb-1">Import summary</h1><p class="text-secondary mb-0">{{ batch.filename }} · {{ batch.get_status_display }}</p></div>
+    <a class="btn btn-outline-secondary align-self-start" href="{% url 'academics:upload' %}">New upload</a>
+</div>
+{% if batch.fatal_error %}<div class="alert alert-danger">{{ batch.fatal_error }}</div>{% endif %}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg"><div class="card border-0 shadow-sm"><div class="card-body"><small>Total</small><div class="h3 mb-0">{{ batch.total_rows }}</div></div></div></div>
+    <div class="col-6 col-lg"><div class="card border-0 shadow-sm"><div class="card-body"><small>Successful</small><div class="h3 text-success mb-0">{{ batch.successful_rows }}</div></div></div></div>
+    <div class="col-6 col-lg"><div class="card border-0 shadow-sm"><div class="card-body"><small>Corrected</small><div class="h3 text-primary mb-0">{{ batch.corrected_rows }}</div></div></div></div>
+    <div class="col-6 col-lg"><div class="card border-0 shadow-sm"><div class="card-body"><small>Skipped</small><div class="h3 text-warning mb-0">{{ batch.skipped_rows }}</div></div></div></div>
+    <div class="col-6 col-lg"><div class="card border-0 shadow-sm"><div class="card-body"><small>Failed</small><div class="h3 text-danger mb-0">{{ batch.failed_rows }}</div></div></div></div>
+</div>
+{% if batch.status == "PREVIEW" %}
+<div class="alert alert-info">Review the preview and row issues. Importing saves only validated rows; failed rows remain listed.</div>
+{% if preview_rows %}
+<div class="card border-0 shadow-sm mb-4"><div class="card-header bg-white"><h2 class="h5 mb-0">Validated preview (first 10 rows)</h2></div><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Row</th><th>Student</th><th>Subject</th><th>Period</th><th>Marks</th><th>Grade</th><th>Attendance</th></tr></thead><tbody>{% for row in preview_rows %}<tr><td>{{ row.row_number }}</td><td>{{ row.student_id }}</td><td>{{ row.subject_code }}</td><td>{{ row.academic_year }} / {{ row.term|title }}</td><td>{{ row.marks_obtained }}/{{ row.max_marks }}</td><td>{{ row.grade }}</td><td>{{ row.attendance_percentage }}%</td></tr>{% endfor %}</tbody></table></div></div>
+<form method="post" action="{% url 'academics:confirm_import' batch.pk %}" class="mb-4">{% csrf_token %}<button class="btn btn-primary" type="submit">Confirm import</button></form>
+{% endif %}
+{% endif %}
+{% if batch.issues.all %}
+<div class="card border-0 shadow-sm"><div class="card-header bg-white"><h2 class="h5 mb-0">Row details</h2></div><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Row</th><th>Status</th><th>Explanation</th></tr></thead><tbody>{% for issue in batch.issues.all %}<tr><td>{{ issue.row_number }}</td><td><span class="badge text-bg-light border">{{ issue.get_kind_display }}</span></td><td>{{ issue.message }}</td></tr>{% endfor %}</tbody></table></div></div>
+{% endif %}
+{% endblock %}

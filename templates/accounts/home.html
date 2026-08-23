@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Welcome | Student Performance System{% endblock %}
+{% block main_class %}flex-grow-1{% endblock %}
+{% block content %}
+<section class="home-hero"><div class="container position-relative"><div class="row align-items-center min-vh-hero"><div class="col-lg-8 col-xl-7 py-5"><span class="hero-eyebrow">Academic intelligence for better outcomes</span><h1>Understand performance.<br><span>Support every student.</span></h1><p>One secure institutional platform for student records, attendance, academic analysis, and responsible AI-assisted guidance.</p><div class="d-flex flex-wrap gap-3 mt-4"><a class="btn btn-gold btn-lg px-4" href="{% url 'login' %}">Access portal</a><a class="btn btn-outline-light btn-lg px-4" href="{% url 'signup' %}">Create account</a></div></div></div></div></section>
+
+<section class="role-strip"><div class="container"><div class="row g-4">
+    <div class="col-md-4"><article class="institution-card h-100"><div class="role-symbol">A</div><h2>Administrator</h2><p>Manage student records, academic imports, system access, and institution-wide insights.</p><a href="{% url 'login' %}">Admin portal <span>&rarr;</span></a></article></div>
+    <div class="col-md-4"><article class="institution-card h-100"><div class="role-symbol">T</div><h2>Teacher</h2><p>Maintain student information, process academic datasets, and review authorized performance.</p><a href="{% url 'signup' %}">Teacher access <span>&rarr;</span></a></article></div>
+    <div class="col-md-4"><article class="institution-card h-100"><div class="role-symbol">S</div><h2>Student</h2><p>View your profile, marks, grades, attendance, patterns, and personal academic guidance.</p><a href="{% url 'signup' %}">Student access <span>&rarr;</span></a></article></div>
+</div></div></section>
+
+<section class="welcome-section"><div class="container"><div class="row align-items-center g-5"><div class="col-lg-6"><div class="academic-visual"><div class="visual-grid"></div><div class="visual-card"><span>Academic overview</span><strong>Clear data.<br>Better decisions.</strong><small>Secure &bull; Role-based &bull; Actionable</small></div></div></div><div class="col-lg-6"><span class="section-kicker">Built for academic progress</span><h2 class="section-title">One platform, clearer decisions</h2><p class="section-copy">Bring student information, results, attendance, descriptive analysis, and guided conversations together in a professional portal designed around privacy and role-based access.</p><div class="row g-3 mt-2"><div class="col-sm-6"><div class="mini-feature"><strong>Validated records</strong><span>Clean, consistent academic data</span></div></div><div class="col-sm-6"><div class="mini-feature"><strong>Responsible insights</strong><span>Patterns without invented predictions</span></div></div></div></div></div></div></section>
+
+<section class="capabilities-section"><div class="container"><div class="text-center mb-5"><span class="section-kicker">Core capabilities</span><h2 class="section-title">Everything needed to understand progress</h2></div><div class="row g-4">
+    <div class="col-sm-6 col-xl-3"><div class="capability-card"><span>01</span><h3>Student Records</h3><p>Structured student profiles with secure account linking and role-controlled management.</p></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="capability-card"><span>02</span><h3>Academic Data</h3><p>Validated CSV imports for subjects, results, grades, and attendance information.</p></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="capability-card"><span>03</span><h3>Performance Analysis</h3><p>Descriptive statistics and meaningful patterns grounded in real authorized records.</p></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="capability-card"><span>04</span><h3>AI Assistant</h3><p>Permission-aware academic answers with strict data isolation and safe conversation history.</p></div></div>
+</div></div></section>
+{% endblock %}

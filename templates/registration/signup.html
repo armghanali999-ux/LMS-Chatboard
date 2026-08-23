@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Create account | Student Performance System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-9">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <h1 class="h2">Create your account</h1>
+                    <p class="text-secondary mb-0">Student accounts are ready after registration. Teacher registrations require administrator verification before sign-in. Admin accounts are created securely by an existing administrator.</p>
+                </div>
+                <form method="post" novalidate id="signup-form">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+                    <div class="row g-3">
+                        {% for field in form %}
+                        <div class="col-md-6 {% if field.name == 'student_id' or field.name == 'class_name' or field.name == 'section' or field.name == 'date_of_birth' or field.name == 'phone' %}student-field{% endif %}">
+                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+                            {{ field }}
+                            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                            {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <button class="btn btn-primary w-100 mt-4" type="submit">Create account</button>
+                </form>
+                <p class="text-center text-secondary mt-4 mb-0">Already registered? <a href="{% url 'login' %}">Sign in</a>.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const roleField = document.getElementById('id_role');
+function updateStudentFields() {
+    const isStudent = roleField.value === 'STUDENT';
+    document.querySelectorAll('.student-field').forEach(field => field.classList.toggle('d-none', !isStudent));
+}
+roleField.addEventListener('change', updateStudentFields);
+updateStudentFields();
+</script>
+{% endblock %}

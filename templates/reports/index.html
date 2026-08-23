@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Reports | Student Performance System{% endblock %}
+{% block content %}
+<div class="mb-4"><span class="section-kicker mb-2">Phase 7</span><h1 class="h2 mb-1">Academic reports</h1><p class="text-secondary mb-0">Printable reports generated from data authorized for your account.</p></div>
+<div class="row g-4">
+    {% if own_profile %}<div class="col-md-6"><article class="capability-card"><span>01</span><h2 class="h5">My student report</h2><p>Profile, marks, grades, attendance, performance patterns, charts, and available predictions.</p><a class="btn btn-primary" href="{% url 'reports:student' own_profile.pk %}">Open my report</a></article></div>{% endif %}
+    {% if is_staff_reporter %}
+    <div class="col-md-6 col-xl-4"><article class="capability-card"><span>01</span><h2 class="h5">Individual student report</h2><p>Select an authorized student to review their complete academic record and predictions.</p>{% if student_options %}<div class="dropdown"><button class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" type="button">Select student</button><ul class="dropdown-menu">{% for student in student_options %}<li><a class="dropdown-item" href="{% url 'reports:student' student.pk %}">{{ student.student_id }} — {{ student.full_name }}</a></li>{% endfor %}</ul></div>{% else %}<span class="text-secondary small">No authorized students.</span>{% endif %}</article></div>
+    <div class="col-md-6 col-xl-4"><article class="capability-card"><span>02</span><h2 class="h5">Class performance report</h2><p>Class and section summaries, subject analysis, pass/fail information, and charts.</p><a class="btn btn-primary" href="{% url 'reports:class' %}">Open class report</a></article></div>
+    {% endif %}
+    <div class="col-md-6 col-xl-4"><article class="capability-card"><span>03</span><h2 class="h5">Prediction report</h2><p>Expected marks, pass/fail estimates, probabilities, model metadata, and disclaimers.</p><a class="btn btn-primary" href="{% url 'reports:predictions' %}">Open prediction report</a></article></div>
+</div>
+{% endblock %}

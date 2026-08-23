@@ -1,0 +1,61 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Student Performance System{% endblock %}</title>
+    <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <header class="site-header">
+        <div class="topbar"><div class="container d-flex flex-wrap justify-content-between align-items-center gap-2"><span>Student Performance Analysis &amp; Prediction System</span><div class="d-flex gap-3"><span>Secure academic portal</span>{% if user.is_authenticated %}<span>{{ user.effective_role_label }}: {{ user.username }}</span>{% endif %}</div></div></div>
+        <nav class="navbar navbar-expand-xl navbar-dark institutional-nav">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-3" href="{% url 'home' %}"><span class="brand-mark" aria-hidden="true">SP</span><span class="brand-copy"><strong>Student Performance</strong><small>Academic Intelligence Portal</small></span></a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <div class="navbar-nav ms-auto align-items-xl-center gap-xl-1">
+                        <a class="nav-link" href="{% url 'home' %}">Home</a>
+                        {% if user.is_authenticated %}
+                            <a class="nav-link" href="{% url 'dashboard_redirect' %}">Dashboard</a>
+                            {% if user.effective_role == "ADMIN" or user.effective_role == "TEACHER" %}<a class="nav-link" href="{% url 'students:list' %}">Students</a><a class="nav-link" href="{% url 'academics:upload' %}">Data Import</a><a class="nav-link" href="{% url 'academics:analysis' %}">Analysis</a>{% elif user.effective_role == "STUDENT" %}<a class="nav-link" href="{% url 'students:my_profile' %}">My Profile</a><a class="nav-link" href="{% url 'academics:analysis' %}">Performance</a>{% endif %}
+                            <a class="nav-link" href="{% url 'academics:dashboard' %}">Visualizations</a>
+                            <a class="nav-link" href="{% url 'predictions:dashboard' %}">Predictions</a>
+                            <a class="nav-link" href="{% url 'reports:index' %}">Reports</a>
+                            <a class="nav-link" href="{% url 'chatbot:home' %}">AI Assistant</a>
+                            <form method="post" action="{% url 'logout' %}" class="ms-xl-2 py-2 py-xl-0">{% csrf_token %}<button class="btn btn-gold btn-sm px-3" type="submit">Logout</button></form>
+                        {% else %}<a class="nav-link" href="{% url 'login' %}">Login</a><a class="btn btn-gold btn-sm px-3 ms-xl-2 my-2 my-xl-0" href="{% url 'signup' %}">Sign up</a>{% endif %}
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="{% block main_class %}container flex-grow-1 py-5{% endblock %}">
+        {% if messages %}<div class="container pt-3">{% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }} shadow-sm" role="alert">{{ message }}</div>{% endfor %}</div>{% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    {% if user.is_authenticated %}
+    <aside class="chat-widget-panel" id="chatWidget" aria-hidden="true" aria-label="AI Assistant">
+        <div class="chat-widget-header"><div><strong>AI Assistant</strong><small>Authorized academic guidance</small></div><button class="chat-widget-close" id="chatWidgetClose" type="button" aria-label="Close assistant">&times;</button></div>
+        <div class="chat-widget-tools"><button class="btn btn-sm btn-outline-primary" id="chatWidgetNew" type="button">New chat</button><a class="small fw-semibold" id="chatWidgetFull" href="{% url 'chatbot:home' %}">Open full chat</a></div>
+        <div class="chat-widget-notice">Ask about authorized performance, attendance, patterns, improvement areas, or trained-model predictions.</div>
+        <div class="chat-widget-messages" id="chatWidgetMessages" aria-live="polite"><div class="chat-widget-empty">Hello, {{ user.first_name|default:user.username }}. How can I help with the academic data you are allowed to access?</div></div>
+        <div class="chat-widget-error d-none" id="chatWidgetError" role="alert"></div>
+        <form class="chat-widget-form" id="chatWidgetForm" data-history-url="{% url 'chatbot:widget_history' %}" data-send-url="{% url 'chatbot:widget_send' %}" data-new-url="{% url 'chatbot:widget_new' %}">{% csrf_token %}<label class="visually-hidden" for="chatWidgetInput">Message</label><textarea id="chatWidgetInput" name="message" rows="2" maxlength="1000" placeholder="Type a message…" required></textarea><button type="submit" aria-label="Send message"><span class="chat-widget-send-icon">&#10148;</span><span class="spinner-border spinner-border-sm d-none" id="chatWidgetSpinner" aria-hidden="true"></span></button></form>
+    </aside>
+    <button class="floating-chat" id="chatWidgetToggle" type="button" aria-label="Ask Assistant" aria-controls="chatWidget" aria-expanded="false"><span class="floating-chat-icon" aria-hidden="true">AI</span><span>Ask Assistant</span></button>
+    {% endif %}
+    <footer class="site-footer mt-auto"><div class="container py-5"><div class="row g-4"><div class="col-lg-5"><div class="d-flex align-items-center gap-3 mb-3"><span class="brand-mark brand-mark-small">SP</span><h2 class="h5 text-white mb-0">Student Performance System</h2></div><p class="footer-copy mb-0">A secure platform for academic records, attendance insights, performance analysis, and responsible AI-supported guidance.</p></div><div class="col-6 col-lg-3"><h2 class="footer-heading">Quick links</h2><ul class="footer-links"><li><a href="{% url 'home' %}">Home</a></li><li><a href="{% url 'login' %}">Account login</a></li><li><a href="{% url 'signup' %}">Create account</a></li></ul></div><div class="col-6 col-lg-4"><h2 class="footer-heading">Portal access</h2><p class="footer-copy">Dedicated experiences for administrators, teachers, and students with server-enforced role permissions.</p></div></div></div><div class="footer-bottom"><div class="container">&copy; {% now "Y" %} Student Performance Analysis &amp; Prediction System</div></div></footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    {% if user.is_authenticated %}<script src="{% static 'js/chat-widget.js' %}"></script>{% endif %}
+    {% block scripts %}{% endblock %}
+</body>
+</html>
